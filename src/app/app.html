@@ -42,16 +42,16 @@
 
 <label>
   Ürün adı ara:
-  <input type="text" placeholder="ör:klav" (input)="onSearchInput($event)" />
+  <input type="text" placeholder="ör:klav" [(ngModel)]="searchText" />
 </label>
 
 <label>
   Maksimum fiyat:
-  <input type="number" placeholder="ör:3000" (input)="onMaxPriceInput($event)" />
+  <input type="number" placeholder="ör:3000" [(ngModel)]="maxPrice" />
 </label>
 
 <app-product-list
-  [products]="products() | productFilter : searchText() : maxPrice()"
+  [products]="filteredProducts()"
   (addToCart)="onAddToCart($event)"
   (selected)="onChildSelected($event)"
 >

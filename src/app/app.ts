@@ -1,14 +1,14 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, signal, computed, model } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Product } from './Models/Product';
 import { ProductList } from './myComponents/product-list/product-list';
-import { ProductFilterPipe } from './Pipes/productFilterPipe';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { CartItem } from './Models/CartItem';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, CommonModule, ProductFilterPipe, ProductList],
+  imports: [RouterOutlet, CommonModule, FormsModule, ProductList],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -24,9 +24,8 @@ export class App {
     { id: 4, name: 'Meta VR', price: 18000 },
   ]);
 
-  //filtre input state'lerimiz
-  searchText = signal<string>('');
-  maxPrice = signal<number | null>(null);
+  searchText = model<string>('');
+  maxPrice = model<number | null>(null);
 
   //child'dan gelecek secili ürün id'si
 
@@ -38,23 +37,21 @@ export class App {
     return this.products().find((p) => p.id === id) ?? null;
   });
 
-  //Child component event handler
   onChildSelected(productId: number) {
     this.selectedProductId.set(productId);
   }
 
-  //Refactor ödevi NgModel'e ceviriniz
-  //Input eventlerinden ngmodel olmadıgı icin ayrı bir signal güncellemesi
-  onSearchInput(e: Event) {
-    this.searchText.set((e.target as HTMLInputElement).value);
-  }
+  filteredProducts = computed(() => {
+    const products = this.products();
+    const searchText = (this.searchText() ?? '').trim().toLowerCase();
+    const maxPrice = this.maxPrice();
 
-  onMaxPriceInput(e: Event) {
-    const raw = (e.target as HTMLInputElement).value.trim();
-    this.maxPrice.set(raw === '' ? null : Number(raw));
-  }
-
-  //Ödev custom pipe dısında düz filtreleme...
+    return products.filter((p) => {
+      const nameOk = searchText.length === 0 ? true : p.name.toLowerCase().includes(searchText);
+      const priceOk = maxPrice === null || Number.isNaN(maxPrice) ? true : p.price <= maxPrice;
+      return nameOk && priceOk;
+    });
+  });
 
   //Todo Sepet işlemleri :
 
